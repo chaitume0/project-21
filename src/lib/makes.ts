@@ -78,7 +78,9 @@ const apiConfigured = () => Boolean(process.env.PORTAL_SUPABASE_URL && process.e
 async function fetchViaApi(): Promise<Row[]> {
   const base = process.env.PORTAL_SUPABASE_URL!.replace(/\/+$/, "");
   const key = process.env.PORTAL_SUPABASE_KEY!;
-  const headers: Record<string, string> = { apikey: key, Authorization: `Bearer ${key}`, "Accept-Profile": "tool_export" };
+  // New publishable keys (sb_publishable_...) are not JWTs and go in apikey only. Legacy anon keys (eyJ...) are also sent as Bearer.
+  const headers: Record<string, string> = { apikey: key, "Accept-Profile": "tool_export" };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
 
   async function page(offset: number, withCount: boolean): Promise<{ rows: Row[]; total: number }> {
     const url = `${base}/rest/v1/loco_makes?select=loco_id,make&make=not.is.null&order=loco_id&limit=${PAGE}&offset=${offset}`;
