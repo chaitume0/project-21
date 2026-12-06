@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getMe } from "@/lib/auth";
+import { pageMe } from "@/lib/auth";
 import { getSetting, loadMakes } from "@/lib/makes";
 import { NOT_FOUND, summarize } from "@/lib/unique/export";
 import { allLocoRows } from "@/lib/unique/service";
@@ -10,8 +10,7 @@ import { RefreshMakes } from "@/components/RefreshMakes";
 export const dynamic = "force-dynamic";
 
 export default async function UniqueLocos() {
-  const me = await getMe();
-  if (!me) redirect("/login?reason=noaccess");
+  const me = await pageMe();
 
   let error = "";
   let summary: { total: number; firms: { firm: string; count: number }[] } | null = null;

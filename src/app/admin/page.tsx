@@ -1,13 +1,12 @@
 import { redirect } from "next/navigation";
-import { getMe } from "@/lib/auth";
+import { pageMe } from "@/lib/auth";
 import { AdminPanels } from "@/components/AdminPanels";
 import { RefreshMakes } from "@/components/RefreshMakes";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const me = await getMe();
-  if (!me) redirect("/login?reason=noaccess");
+  const me = await pageMe();
   if (me.role !== "admin") redirect("/");
   return (
     <div className="space-y-6">

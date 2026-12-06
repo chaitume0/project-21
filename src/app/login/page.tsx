@@ -12,10 +12,17 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("reason") === "noaccess") {
-      setError("This account can sign in but has no active profile in the app. Ask an admin to add or reactivate it, then sign in again.");
-      browserClient().auth.signOut().catch(() => undefined);
-    }
+    const q = new URLSearchParams(window.location.search);
+    const reason = q.get("reason");
+    if (!reason) return;
+    const detail = q.get("detail") ?? "";
+    const text: Record<string, string> = {
+      no_profile: "You signed in, but this account has no profile in the app. Ask an admin to add it.",
+      inactive: "You signed in, but this account is deactivated. Ask an admin to reactivate it.",
+      lookup_error: "You signed in, but the app could not read the profile table.",
+    };
+    setError(`${text[reason] ?? "You signed in, but the app could not load this account."} ${detail}`.trim());
+    browserClient().auth.signOut().catch(() => undefined);
   }, []);
 
   async function submit(e: React.FormEvent) {

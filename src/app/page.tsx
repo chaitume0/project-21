@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { getMe } from "@/lib/auth";
+import { pageMe } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const me = await getMe();
-  if (!me) redirect("/login?reason=noaccess");
+  const me = await pageMe();
   let q = adminClient().from("runs").select("id, tool, status, structure, input_name, created_at").order("created_at", { ascending: false }).limit(5);
   if (me.role !== "admin") q = q.eq("created_by", me.id);
   const { data: runs } = await q;
