@@ -19,7 +19,6 @@ export async function middleware(req: NextRequest) {
     if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
     return NextResponse.redirect(new URL("/login", req.url));
   }
-  if (data.user && isLogin) return NextResponse.redirect(new URL("/", req.url));
   return res;
 }
 

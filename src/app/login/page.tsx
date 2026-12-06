@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserClient } from "@/lib/supabase/browser";
 import { usernameToEmail } from "@/lib/username";
@@ -10,6 +10,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("reason") === "noaccess") {
+      setError("This account can sign in but has no active profile in the app. Ask an admin to add or reactivate it, then sign in again.");
+      browserClient().auth.signOut().catch(() => undefined);
+    }
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

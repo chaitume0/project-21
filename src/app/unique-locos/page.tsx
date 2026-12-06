@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function UniqueLocos() {
   const me = await getMe();
-  if (!me) redirect("/login");
+  if (!me) redirect("/login?reason=noaccess");
 
   let error = "";
   let summary: { total: number; firms: { firm: string; count: number }[] } | null = null;

@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const me = await getMe();
-  if (!me || me.role !== "admin") redirect("/");
+  if (!me) redirect("/login?reason=noaccess");
+  if (me.role !== "admin") redirect("/");
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Admin</h1>

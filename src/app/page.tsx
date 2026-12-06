@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const me = await getMe();
-  if (!me) redirect("/login");
+  if (!me) redirect("/login?reason=noaccess");
   let q = adminClient().from("runs").select("id, tool, status, structure, input_name, created_at").order("created_at", { ascending: false }).limit(5);
   if (me.role !== "admin") q = q.eq("created_by", me.id);
   const { data: runs } = await q;
