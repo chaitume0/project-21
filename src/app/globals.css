@@ -437,3 +437,178 @@ body:has(.suraksha-login) > nav { display:none!important; }
  .login-input {height:36px;}
  .login-submit {min-height:38px;}
 }
+
+
+/* Project 21 — exact reference composition (no favicon preview tile) */
+.project21-login {
+  --login-blue:#0865df;
+  --login-blue-deep:#073b91;
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  height:100dvh;
+  min-height:560px;
+  max-height:100dvh;
+  overflow:hidden;
+  padding:clamp(1.1rem,2.8vh,2rem) clamp(1.5rem,3.2vw,3.6rem) clamp(.8rem,1.6vh,1.2rem);
+  color:#0b3d87;
+  background:
+    radial-gradient(ellipse at 46% 12%,rgba(255,255,255,.16),transparent 36%),
+    linear-gradient(110deg,#f4f9ff 0%,#dcecff 48%,#f6faff 100%);
+}
+.project21-login::after {
+  content:"";position:absolute;z-index:-1;left:-8%;right:-8%;bottom:-30%;height:39%;
+  border-top:18px solid #0871ed;border-radius:50% 48% 0 0/25% 32% 0 0;
+  background:linear-gradient(170deg,#0755c9 0%,#082e80 75%);
+  transform:rotate(-3deg);
+  box-shadow:0 -5px 0 rgba(58,151,255,.55);
+}
+.project21-heading {
+  position:relative;z-index:4;width:min(100%,1500px);margin:0 auto;
+  padding-left:clamp(0px,8.2vw,120px);
+}
+.project21-heading h1 {
+  margin:0;color:#0a3478;font-size:clamp(1rem,1.45vw,1.55rem);
+  font-weight:800;line-height:1.2;letter-spacing:-.025em;
+}
+.project21-heading-rule {
+  position:relative;width:min(420px,35vw);height:2px;margin-top:1.25rem;
+  background:linear-gradient(90deg,#1768d9,rgba(23,104,217,.08));
+}
+.project21-heading-rule span {
+  position:absolute;left:32%;top:50%;width:13px;height:13px;border-radius:50%;
+  background:#075bd2;transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(255,255,255,.45);
+}
+.project21-stage {
+  position:relative;z-index:2;width:100%;max-width:1600px;height:calc(100% - 86px);
+  min-height:0;margin:0 auto;display:grid;
+  grid-template-columns:minmax(340px,27%) minmax(0,1fr);
+  align-items:center;gap:clamp(1rem,2vw,2.2rem);
+}
+.project21-panel {
+  position:relative;z-index:5;width:100%;max-height:90%;overflow:hidden;
+  padding:clamp(1.25rem,3vh,2.1rem) clamp(1.15rem,2vw,1.8rem);
+  border:1px solid rgba(34,91,167,.2);border-radius:25px;
+  background:rgba(255,255,255,.97);
+  box-shadow:0 22px 55px rgba(14,57,118,.2);
+}
+.project21-panel .login-panel-accent {
+  position:absolute;top:0;left:0;right:0;height:6px;
+  background:linear-gradient(90deg,#0768ed,#092f80);
+}
+.project21-brand {display:flex;justify-content:center;margin:.2rem auto .75rem;}
+.project21-train-mark {display:block;width:clamp(72px,10vh,104px);height:clamp(72px,10vh,104px);filter:drop-shadow(0 7px 9px rgba(13,53,111,.17));}
+.project21-panel .login-eyebrow {
+  display:block;width:max-content;margin:.1rem auto .55rem;padding:.32rem 1.2rem;
+  border:2px solid #1b67d6;border-radius:999px;background:#fff;color:#073b91;
+  font-size:.82rem;font-weight:800;letter-spacing:.22em;
+}
+.project21-panel-title {
+  margin:0;text-align:center;color:#073b91;font-size:clamp(2rem,3vw,2.9rem);
+  font-weight:900;line-height:1.05;letter-spacing:-.045em;
+}
+.project21-panel-divider {
+  position:relative;width:72%;height:2px;margin:1.1rem auto 1.4rem;
+  background:linear-gradient(90deg,transparent,#1765dc,transparent);
+}
+.project21-panel-divider span {
+  position:absolute;left:50%;top:50%;width:13px;height:13px;background:#1260d7;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+.project21-panel .login-form {gap:clamp(.7rem,1.5vh,1rem);}
+.project21-panel .login-label {color:#0b3677;font-size:1rem;font-weight:750;gap:.4rem;}
+.project21-panel .login-input {
+  width:100%;height:clamp(46px,5.4vh,56px);padding:0 1rem;
+  border:1.5px solid #8db5f5;border-radius:13px;background:#fff;color:#123b76;
+  font-size:.96rem;box-shadow:none;
+}
+.project21-panel .login-input::placeholder {color:#8193ae;font-weight:500;}
+.project21-panel .login-input:focus {outline:none;border-color:#075bd7;box-shadow:0 0 0 3px rgba(7,91,215,.14);}
+.project21-panel .password-wrap {position:relative;display:block;}
+.project21-panel .password-wrap .login-input {padding-right:4rem;}
+.project21-panel .password-toggle {right:.9rem;color:#075bd7;font-size:.88rem;font-weight:700;}
+.project21-panel .login-submit {
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  min-height:clamp(48px,6vh,58px);margin-top:.2rem;border:0;border-radius:15px;
+  background:linear-gradient(105deg,#0870f1,#073b96);color:white;
+  font-size:1.05rem;font-weight:800;box-shadow:0 9px 20px rgba(8,72,170,.2);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s;
+}
+.project21-panel .login-submit:hover:not(:disabled) {transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 14px 26px rgba(8,72,170,.26);}
+.project21-panel .login-submit:active:not(:disabled) {transform:translateY(1px) scale(.99);}
+.project21-panel .login-footnote {display:flex;justify-content:center;align-items:center;gap:.6rem;margin:.9rem 0 0;color:#123b76;font-size:.9rem;font-weight:700;}
+.project21-hero {
+  position:relative;isolation:isolate;height:100%;min-height:0;overflow:visible;
+  display:block;padding:0;
+}
+.project21-photo-frame {
+  position:absolute;z-index:-1;left:-1%;top:2%;width:76%;height:94%;
+  border:12px solid #0865df;border-right-width:0;
+  border-radius:0 0 56% 0/0 0 48% 0;
+  clip-path:ellipse(78% 72% at 28% 48%);
+  opacity:.98;
+}
+.project21-train-photo {
+  position:absolute;z-index:0;left:-2%;top:7%;width:76%;height:84%;
+  max-height:none;object-fit:cover;object-position:center;
+  margin:0;border-radius:0 0 48% 0/0 0 40% 0;
+  clip-path:ellipse(78% 72% at 28% 48%);
+  filter:drop-shadow(0 17px 24px rgba(10,47,99,.18));
+}
+.project21-hero-copy {
+  position:absolute;z-index:2;right:0;top:26%;width:43%;text-align:center;
+}
+.project21-hero .hero-kicker {
+  margin:0 0 .4rem;color:#0b3d87;font-size:clamp(1.35rem,2.5vw,2.4rem);
+  font-weight:600;letter-spacing:-.02em;text-transform:none;
+}
+.project21-hero h2 {
+  margin:0;color:#073b91;font-size:clamp(3rem,5.3vw,6rem);
+  font-weight:950;line-height:1;letter-spacing:-.055em;
+}
+.project21-hero h2 strong {font-weight:950;color:#073b91;}
+.project21-hero .hero-divider {
+  width:76%;height:2px;margin:1.5rem auto 0;
+  background:linear-gradient(90deg,transparent,#1765dc,transparent);
+}
+.project21-hero .hero-divider span {
+  width:17px;height:17px;background:#1260d7;
+}
+.project21-footer {display:none!important;}
+.project21-login .login-network {opacity:.3;}
+@media(max-width:900px) {
+  .project21-login {padding:1rem;}
+  .project21-heading {padding-left:0;}
+  .project21-stage {grid-template-columns:minmax(290px,36%) minmax(0,1fr);gap:.8rem;height:calc(100% - 75px);}
+  .project21-panel {padding:1rem;}
+  .project21-panel-title {font-size:2rem;}
+  .project21-hero-copy {right:0;width:47%;top:30%;}
+  .project21-hero h2 {font-size:clamp(2.4rem,5.3vw,4rem);}
+  .project21-train-photo {width:80%;}
+}
+@media(max-width:650px) {
+  .project21-login {min-height:0;padding:.8rem;height:100dvh;}
+  .project21-heading h1 {font-size:.86rem;}
+  .project21-heading-rule {margin-top:.65rem;width:55%;}
+  .project21-stage {height:calc(100% - 60px);display:flex;flex-direction:column-reverse;justify-content:center;gap:.4rem;}
+  .project21-hero {width:100%;height:35%;flex:0 0 35%;overflow:hidden;}
+  .project21-train-photo {left:0;top:0;width:65%;height:100%;object-fit:contain;clip-path:none;border-radius:0;}
+  .project21-photo-frame {display:none;}
+  .project21-hero-copy {right:0;top:32%;width:42%;}
+  .project21-hero .hero-kicker {font-size:1rem;}
+  .project21-hero h2 {font-size:clamp(1.8rem,7vw,2.8rem);}
+  .project21-panel {width:min(100%,420px);max-height:62%;margin:0 auto;padding:1rem;}
+  .project21-train-mark {width:58px;height:58px;}
+  .project21-panel .login-eyebrow {font-size:.68rem;margin-bottom:.35rem;}
+  .project21-panel-title {font-size:1.8rem;}
+  .project21-panel-divider {margin:.7rem auto .85rem;}
+  .project21-panel .login-form {gap:.55rem;}
+  .project21-panel .login-label {font-size:.82rem;}
+  .project21-panel .login-input {height:42px;font-size:.85rem;}
+  .project21-panel .login-submit {min-height:44px;font-size:.92rem;}
+  .project21-panel .login-footnote {font-size:.72rem;margin-top:.55rem;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .project21-panel .login-submit {transition:none;}
+ .project21-panel .login-submit:hover {transform:none;}
+}
