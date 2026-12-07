@@ -15,12 +15,14 @@ const FETCH_TIMEOUT_MS = 6000; // per attempt (was 10 s x 2 attempts on every ru
 const PAGE = 1000; // Supabase API returns at most 1000 rows per request
 const MEMO_MS = 5 * 60 * 1000; // keep the saved copy in memory between runs on a warm server
 const BACKOFF_MS = 2 * 60 * 1000; // after a failed portal call, do not retry for this long
+const FAILFAST_MS = 30 * 1000; // with no saved copy, repeat the last error at once instead of waiting for another timeout
 
 type Row = { loco_id: unknown; make: unknown };
 
 let pool: Pool | null = null;
 let memo: { map: Record<string, string>; fetchedAt: string; at: number } | null = null;
 let lastFailAt = 0;
+let lastError = "";
 
 /** One small pool. Idle connections are dropped quickly because the portal's pooler closes them anyway. */
 function portalPool(fresh = false): Pool {
@@ -188,6 +190,7 @@ async function saveCache(map: Record<string, string>, fetchedAt: string): Promis
   }
   memo = { map, fetchedAt, at: Date.now() };
   lastFailAt = 0;
+  lastError = "";
   return null;
 }
 
@@ -224,6 +227,10 @@ export async function loadMakes(): Promise<MakeLookup> {
     return build(cached.data, aliases, "cache", cached.fetchedAt);
   }
 
+  const noCopy = (reason: string) => new Error(`The loco portal could not be reached and there is no saved copy of the makes yet. ${reason}`.trim());
+  // No saved copy and the portal failed a moment ago: report the same error at once (no second 6-second wait).
+  if (!cached && lastError && Date.now() - lastFailAt < FAILFAST_MS) throw noCopy(lastError);
+
   try {
     const map = await fetchPortalMakes(aliases, 1);
     const fetchedAt = new Date().toISOString();
@@ -231,8 +238,8 @@ export async function loadMakes(): Promise<MakeLookup> {
     return build(map, aliases, "portal", fetchedAt);
   } catch (e) {
     lastFailAt = Date.now();
-    const reason = e instanceof Error ? e.message : "unknown error";
-    if (!cached) throw new Error(`The loco portal could not be reached and there is no saved copy of the makes yet. ${reason}`.trim());
+    lastError = e instanceof Error ? e.message : "unknown error";
+    if (!cached) throw noCopy(lastError);
     return build(cached.data, aliases, "cache", cached.fetchedAt);
   }
 }
