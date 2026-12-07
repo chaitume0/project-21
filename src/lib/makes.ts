@@ -142,6 +142,10 @@ async function fetchPortalMakes(aliases: Map<string, string>, attempts: number):
   const problems: string[] = [];
   let rows: Row[] | null = null;
 
+  if (!apiConfigured() && (process.env.PORTAL_SUPABASE_URL || process.env.PORTAL_SUPABASE_KEY)) {
+    const missing = process.env.PORTAL_SUPABASE_URL ? "PORTAL_SUPABASE_KEY" : "PORTAL_SUPABASE_URL";
+    problems.push(`${missing} is missing in Vercel, so the portal API is not used.`);
+  }
   if (apiConfigured()) {
     try {
       rows = await fetchViaApi();
