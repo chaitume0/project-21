@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserClient } from "@/lib/supabase/browser";
 import { usernameToEmail } from "@/lib/username";
-import Image from "next/image";
-import trainPhoto from "../../../public/vande-bharat.jpg";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -84,7 +82,7 @@ export default function LoginPage() {
             <h2><strong>PROJECT 21</strong></h2>
             <div className="hero-divider"><span /></div>
           </div>
-          <Image className="hero-train" src={trainPhoto} alt="White and blue Vande Bharat Express at a railway station" width={319} height={213} priority unoptimized />
+          <img className="hero-train" src="/images/vande-bharat.jpg" alt="White and blue Vande Bharat Express at a railway station" width="1200" height="800" loading="eager" fetchPriority="high" decoding="async" onError={(event) => { const image = event.currentTarget; if (!image.dataset.fallback) { image.dataset.fallback = "1"; image.src = "/vande-bharat.jpg"; } }} />
         </section>
       </div>
       <footer className="login-footer">LOCO TRIAL TOOLS <span>•</span> RAILWAY OPERATIONS WORKSPACE</footer>
