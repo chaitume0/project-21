@@ -82,7 +82,7 @@ export default function LoginPage() {
             <h2><strong>PROJECT 21</strong></h2>
             <div className="hero-divider"><span /></div>
           </div>
-          <img className="hero-train" src="/vande-bharat.jpg" alt="White and blue Vande Bharat Express at a railway station" />
+          <img className="hero-train" src="/images/vande-bharat.jpg?v=2" alt="White and blue Vande Bharat Express at a railway station" />
         </section>
       </div>
       <footer className="login-footer">LOCO TRIAL TOOLS <span>•</span> RAILWAY OPERATIONS WORKSPACE</footer>
