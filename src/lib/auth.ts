@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { adminClient } from "./supabase/admin";
 import { serverClient } from "./supabase/server";
@@ -31,7 +32,8 @@ export function keyHint(): string {
   return "";
 }
 
-export async function getAccess(): Promise<Access> {
+/** Cached per request: the layout's nav and the page both ask, but the sign-in check and profile lookup run once. */
+export const getAccess = cache(async (): Promise<Access> => {
   const { data } = await (await serverClient()).auth.getUser();
   if (!data.user) return { me: null, reason: "no_session" };
   const { data: p, error } = await adminClient().from("profiles").select("id, username, role, active").eq("id", data.user.id).maybeSingle();
@@ -39,7 +41,7 @@ export async function getAccess(): Promise<Access> {
   if (!p) return { me: null, reason: "no_profile", detail: `Signed-in user id ${data.user.id}.${keyHint()}` };
   if (!p.active) return { me: null, reason: "inactive" };
   return { me: { id: p.id, username: p.username, role: p.role } };
-}
+});
 
 export async function getMe(): Promise<Me | null> {
   return (await getAccess()).me;

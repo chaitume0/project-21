@@ -40,15 +40,26 @@ export async function addLocos(ids: string[], source: string, by: string): Promi
   return added;
 }
 
-/** Every loco with the day it was added, for the on-screen list. */
-export async function allLocoRows(): Promise<{ id: string; at: string }[]> {
+type LocoRow = { id: string; at: string };
+const toRows = (data: { loco_id: string; added_at: unknown }[] | null): LocoRow[] =>
+  (data ?? []).map((r) => ({ id: r.loco_id, at: r.added_at as string }));
+
+/** Every loco with the day it was added, for the on-screen list. Pages beyond the first are fetched in parallel. */
+export async function allLocoRows(): Promise<LocoRow[]> {
   const db = adminClient();
-  const out: { id: string; at: string }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("unique_locos").select("loco_id, added_at").order("loco_id").range(from, from + 999);
-    if (error) throw new Error(tableHint(error.message));
-    out.push(...(data ?? []).map((r) => ({ id: r.loco_id, at: r.added_at as string })));
-    if (!data || data.length < 1000) break;
+  const first = await db.from("unique_locos").select("loco_id, added_at", { count: "exact" }).order("loco_id").range(0, 999);
+  if (first.error) throw new Error(tableHint(first.error.message));
+  const out = toRows(first.data);
+  const total = first.count ?? out.length;
+  if (total <= 1000) return out;
+  const starts: number[] = [];
+  for (let from = 1000; from < total; from += 1000) starts.push(from);
+  const rest = await Promise.all(
+    starts.map((from) => db.from("unique_locos").select("loco_id, added_at").order("loco_id").range(from, from + 999)),
+  );
+  for (const r of rest) {
+    if (r.error) throw new Error(tableHint(r.error.message));
+    out.push(...toRows(r.data));
   }
   return out;
 }

@@ -34,7 +34,7 @@ export default async function UniqueLocos() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Unique locos</h1>
-          <p className="text-sm text-muted">Every loco that has run, counted once and grouped by firm. Firms are read from the loco portal each time.</p>
+          <p className="text-sm text-muted">Every loco that has run, counted once and grouped by firm. Firms come from the loco portal and refresh automatically.</p>
         </div>
         {summary && summary.total > 0 && <a className="btn-primary" href="/api/unique/export">Download Excel</a>}
       </div>
