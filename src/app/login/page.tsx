@@ -107,7 +107,7 @@ export default function LoginPage() {
         <Network className="lg-net-br" />
 
         <header className="lg-top">
-          <p className="lg-system">System for Unified Reporting &amp; Analysis for Kavach Safety &amp; Health Assessment</p>
+          <p className="lg-system">“A Personal Space, Built with Purpose.”</p>
           <Rule />
         </header>
 
