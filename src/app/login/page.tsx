@@ -4,19 +4,6 @@ import { useRouter } from "next/navigation";
 import { browserClient } from "@/lib/supabase/browser";
 import { usernameToEmail } from "@/lib/username";
 
-function RailEmblem() {
-  return (
-    <span className="rail-emblem" aria-hidden="true">
-      <svg viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="21" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="24" cy="24" r="15" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-        <path d="M15 31V19a9 9 0 0 1 18 0v12M12 31h24M18 31l-2 5m14-5 2 5M19 18h10M18 23h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="24" cy="14" r="2" fill="currentColor" />
-      </svg>
-    </span>
-  );
-}
-
 function TrainIllustration() {
   return (
     <svg className="hero-train" viewBox="0 0 760 410" role="img" aria-label="Illustration of a modern Indian railway locomotive">
@@ -94,7 +81,6 @@ export default function LoginPage() {
       <div className="login-network login-network-left" aria-hidden="true" />
       <div className="login-network login-network-right" aria-hidden="true" />
       <header className="login-brandbar">
-        <RailEmblem />
         <div>
           <p className="login-brand-title">LOCO TRIAL TOOLS</p>
           <p className="login-brand-subtitle">Railway Operations & Trial Management</p>
@@ -104,7 +90,6 @@ export default function LoginPage() {
       <div className="login-stage">
         <section className="login-panel">
           <div className="login-panel-accent" />
-          <RailEmblem />
           <p className="login-eyebrow">SECURE ACCESS</p>
           <h1 className="login-panel-title">Welcome back</h1>
           <p className="login-panel-copy">Sign in with the username and password provided by your administrator.</p>
