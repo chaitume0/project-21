@@ -1,0 +1,90 @@
+/* Login page: a bright daylight scene. It sits over the dark app background, so nothing else is affected. */
+.lg-scene {
+  position: fixed; inset: 0; z-index: 100; overflow: auto; color: #0b2a7a;
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  background:
+    radial-gradient(56rem 34rem at 52% -4%, #cfe3ff 0%, transparent 70%),
+    radial-gradient(40rem 28rem at 100% 100%, #dce9ff 0%, transparent 70%),
+    linear-gradient(120deg, #eaf3ff 0%, #f6f9ff 55%, #eef4ff 100%);
+}
+.lg-scene :focus-visible { outline: 2px solid #1456e0; outline-offset: 2px; }
+.lg-input input:focus-visible { outline: 0; }
+:where(.lg-scene) :where(p, h1) { margin: 0; }
+.lg-stage { position: relative; min-height: max(100dvh, 660px); overflow: hidden; }
+
+/* corner graphics */
+.lg-net { position: absolute; width: min(22vw, 300px); height: auto; pointer-events: none; }
+.lg-net-tl { left: -1vw; top: 16vh; opacity: 0.7; }
+.lg-net-br { right: 0; bottom: 6%; transform: scaleX(-1); }
+.lg-skyline { position: absolute; right: 0; bottom: 0; width: min(40vw, 600px); height: 15vh; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to left, #000 55%, transparent); mask-image: linear-gradient(to left, #000 55%, transparent); }
+
+/* heading and rule */
+.lg-top { position: absolute; left: 3.6vw; top: 36px; max-width: 56vw; }
+.lg-system { font-size: clamp(0.95rem, 1.22vw, 1.4rem); font-weight: 700; line-height: 1.3; color: #0b2f86; }
+.lg-rule { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.8rem; }
+.lg-rule span { height: 1.5px; flex: 1; background: linear-gradient(90deg, transparent, #1d58d6 40%, #1d58d6); }
+.lg-rule span:last-child { background: linear-gradient(270deg, transparent, #1d58d6 40%, #1d58d6); }
+.lg-rule i { width: 9px; height: 9px; background: #1456e0; transform: rotate(45deg); flex: none; }
+.lg-top .lg-rule { max-width: 30rem; }
+
+/* train photo and the blue band along its edge */
+.lg-photo { position: absolute; left: 27.6vw; top: 11.5%; width: 43.7vw; aspect-ratio: 790 / 700; }
+.lg-photo img {
+  display: block; width: 100%; height: 100%; object-fit: cover; clip-path: url(#lg-wave);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 7%), linear-gradient(to top, transparent 0, #000 6%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 7%), linear-gradient(to top, transparent 0, #000 6%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.lg-wave-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* sign-in card */
+.lg-card {
+  position: absolute; left: 3.2vw; top: 50%; transform: translateY(-46%); z-index: 2; width: clamp(360px, 24.2vw, 460px);
+  padding: 1.7rem 1.9rem 1.7rem; background: #fff; border-radius: 26px; border-top: 4px solid #0b3a9a; text-align: center;
+  box-shadow: 0 30px 60px -28px rgba(11, 42, 122, 0.45), 0 4px 14px rgba(11, 42, 122, 0.08);
+}
+.lg-mark { width: 5.8rem; height: auto; display: block; margin: 0 auto 0.75rem; filter: drop-shadow(0 10px 14px rgba(11, 42, 122, 0.28)); }
+.lg-pill { display: inline-block; border: 1.5px solid #1d58d6; border-radius: 999px; padding: 0.2rem 1.7rem; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.3em; text-indent: 0.3em; text-transform: uppercase; color: #0b2f86; }
+.lg-title { margin-top: 0.55rem; font-size: clamp(2.3rem, 3.1vw, 3.1rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.005em; color: #0b2a7a; -webkit-text-stroke: 0.7px #0b2a7a; }
+.lg-card .lg-rule { margin: 0.7rem auto 1.2rem; max-width: 15rem; }
+.lg-form { text-align: left; }
+.lg-label { display: block; margin: 1.05rem 0 0.45rem; font-size: 1.02rem; font-weight: 700; color: #0b2a7a; }
+.lg-input { display: flex; align-items: center; gap: 0.7rem; height: 3.3rem; padding: 0 1rem; border: 1.5px solid #b7ccf0; border-radius: 14px; background: #fff; color: #0b2f86; transition: border-color 0.15s, box-shadow 0.15s; }
+.lg-input:focus-within { border-color: #1456e0; box-shadow: 0 0 0 3px rgba(20, 86, 224, 0.18); }
+.lg-input > svg { width: 1.35rem; height: 1.35rem; flex: none; fill: currentColor; }
+.lg-input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1rem; color: #0b2a7a; }
+.lg-input input::placeholder { color: #7b8fb5; }
+.lg-show { border: 0; background: transparent; padding: 0.3rem 0.1rem; font: inherit; font-size: 0.95rem; font-weight: 700; color: #1456e0; cursor: pointer; }
+.lg-error { margin-top: 0.9rem; border-radius: 12px; background: #fdecea; border: 1px solid #f3b6ae; padding: 0.6rem 0.8rem; font-size: 0.9rem; color: #a3281b; }
+.lg-submit {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; height: 3.45rem; margin-top: 1.5rem; border: 0; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(180deg, #0b6bf0, #0a45c2); color: #fff; font: inherit; font-size: 1.15rem; font-weight: 700;
+  box-shadow: 0 14px 26px -14px rgba(10, 69, 194, 0.85); transition: filter 0.15s;
+}
+.lg-submit:hover:not(:disabled) { filter: brightness(1.08); }
+.lg-submit:disabled { opacity: 0.7; cursor: progress; }
+.lg-submit svg { width: 1.3rem; height: 1.3rem; }
+.lg-secure { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; font-size: 0.92rem; font-weight: 500; color: #0b2f86; }
+.lg-secure svg { width: 1.2rem; height: 1.2rem; }
+
+/* welcome text on the right */
+.lg-welcome { position: absolute; right: 3.2vw; top: 34%; width: 25vw; text-align: center; }
+.lg-welcome-lead { font-size: clamp(1.5rem, 2.55vw, 2.9rem); font-weight: 600; color: #0b2f86; line-height: 1.1; }
+.lg-welcome-name { margin-top: 0.15rem; font-size: clamp(2.4rem, 4.6vw, 5.2rem); font-weight: 700; line-height: 1; letter-spacing: -0.01em; color: #0b2a7a; -webkit-text-stroke: 1.2px #0b2a7a; white-space: nowrap; }
+.lg-welcome .lg-rule { margin: 1rem auto 0; max-width: 20rem; }
+
+/* tablets and phones: one column */
+@media (max-width: 959px) {
+  .lg-stage { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding: 1.4rem 1rem 3rem; min-height: 100dvh; }
+  .lg-top, .lg-card, .lg-photo, .lg-welcome { position: relative; left: auto; right: auto; top: auto; transform: none; width: 100%; max-width: 30rem; }
+  .lg-top { order: 1; max-width: 34rem; }
+  .lg-system { font-size: 0.98rem; }
+  .lg-card { order: 2; padding-inline: 1.4rem; }
+  .lg-photo { order: 3; max-width: 36rem; }
+  .lg-welcome { order: 4; }
+  .lg-welcome-lead { font-size: 1.6rem; } .lg-welcome-name { font-size: 2.8rem; }
+  .lg-net { width: 40vw; }
+  .lg-skyline { height: 8vh; width: 70vw; }
+}
+@media (prefers-reduced-motion: reduce) { .lg-input, .lg-submit { transition: none; } }
