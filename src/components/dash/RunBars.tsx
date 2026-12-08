@@ -1,6 +1,6 @@
 import type { DayStat } from "@/lib/dashboard";
 
-const COLORS = { ltt: "#6db3ff", radtx: "#3ddc97", failed: "#ff8a7c" };
+const COLORS = { ltt: "#1456e0", radtx: "#0fa37a", failed: "#e5483a" };
 
 function Chart({ days, w, h, every, className }: { days: DayStat[]; w: number; h: number; every: number; className: string }) {
   const PL = 30, PR = 4, PT = 10, PB = 28;

@@ -200,7 +200,7 @@ export function RadtxRunner() {
       {status.configured && (
         <div className="inline-flex rounded-md border border-line bg-paper p-1 text-sm font-medium" role="tablist" aria-label="Master source">
           {([["google", "Master in Google Sheet"], ["file", "Upload a master file"]] as const).map(([m, label]) => (
-            <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`rounded px-3 py-1.5 ${mode === m ? "bg-rail text-night" : "text-ink/80 hover:bg-paper"}`}>{label}</button>
+            <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`rounded px-3 py-1.5 ${mode === m ? "bg-rail text-white" : "text-ink/80 hover:bg-paper"}`}>{label}</button>
           ))}
         </div>
       )}

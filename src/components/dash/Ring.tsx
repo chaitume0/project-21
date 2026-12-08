@@ -10,8 +10,8 @@ export function Ring({ value, label, size = 168 }: { value: number; label: strin
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
         <defs>
           <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffd78f" />
-            <stop offset="1" stopColor="#ff9f2e" />
+            <stop offset="0" stopColor="#fbbf24" />
+            <stop offset="1" stopColor="#f59e0b" />
           </linearGradient>
         </defs>
         <circle className="ring-track" cx={mid} cy={mid} r={r} strokeWidth={stroke} />

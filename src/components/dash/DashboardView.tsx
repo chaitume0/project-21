@@ -85,7 +85,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
                     {timeAgo(r.at)}
                   </div>
                 </div>
-                {r.status === "done" ? <a className="link-quiet" href={`/api/runs/${r.id}/download`}>Download</a> : <span className="badge" style={{ background: "rgba(255,107,94,.16)", color: "var(--stop)" }}>Failed</span>}
+                {r.status === "done" ? <a className="link-quiet" href={`/api/runs/${r.id}/download`}>Download</a> : <span className="badge badge-failed">Failed</span>}
               </li>
             ))}
           </ul>

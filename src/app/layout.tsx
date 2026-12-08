@@ -8,7 +8,7 @@ const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"]
 const barlowCondensed = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-barlow-condensed", display: "swap" });
 
 export const metadata: Metadata = { title: "Loco Trial Tools", description: "Daily Loco Trails and RadTx NMS" };
-export const viewport: Viewport = { themeColor: "#071423", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#eaf3ff", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

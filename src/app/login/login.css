@@ -10,17 +10,14 @@
 .lg-scene :focus-visible { outline: 2px solid #1456e0; outline-offset: 2px; }
 .lg-input input:focus-visible { outline: 0; }
 :where(.lg-scene) :where(p, h1) { margin: 0; }
-.lg-stage { position: relative; min-height: max(100dvh, 660px); overflow: hidden; }
+.lg-stage { position: relative; min-height: max(100dvh, 760px); overflow: hidden; }
 
-/* corner graphics */
+/* corner graphic on the left; the right side network and skyline are part of the artwork */
 .lg-net { position: absolute; width: min(22vw, 300px); height: auto; pointer-events: none; }
 .lg-net-tl { left: -1vw; top: 16vh; opacity: 0.7; }
-.lg-net-br { right: 0; bottom: 6%; transform: scaleX(-1); }
-.lg-skyline { position: absolute; right: 0; bottom: 0; width: min(40vw, 600px); height: 15vh; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to left, #000 55%, transparent); mask-image: linear-gradient(to left, #000 55%, transparent); }
 
 /* heading and rule */
-.lg-top { position: absolute; left: 3.6vw; top: 36px; max-width: 56vw; }
+.lg-top { position: absolute; left: 3.6vw; top: 30px; max-width: 56vw; z-index: 1; }
 .lg-system { font-size: clamp(0.95rem, 1.22vw, 1.4rem); font-weight: 700; line-height: 1.3; color: #0b2f86; }
 .lg-rule { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.8rem; }
 .lg-rule span { height: 1.5px; flex: 1; background: linear-gradient(90deg, transparent, #1d58d6 40%, #1d58d6); }
@@ -28,19 +25,20 @@
 .lg-rule i { width: 9px; height: 9px; background: #1456e0; transform: rotate(45deg); flex: none; }
 .lg-top .lg-rule { max-width: 30rem; }
 
-/* train photo and the blue band along its edge */
-.lg-photo { position: absolute; left: 27.6vw; top: 11.5%; width: 43.7vw; aspect-ratio: 790 / 700; }
-.lg-photo img {
-  display: block; width: 100%; height: 100%; object-fit: cover; clip-path: url(#lg-wave);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 7%), linear-gradient(to top, transparent 0, #000 6%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 7%), linear-gradient(to top, transparent 0, #000 6%);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+/* the artwork: train photo, the blue curve and the white wave, cut from the design and anchored bottom right */
+.lg-art { position: absolute; right: 0; bottom: 0; width: 72.23vw; aspect-ratio: 1306 / 1370; display: block; pointer-events: none; }
+.lg-art img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  /* soft edges: the sky on the left fades out; the lower half (train, card overlap) stays solid; the top fades into the page */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 3%), linear-gradient(to right, transparent 0, #000 9%), linear-gradient(to bottom, transparent 0, transparent 46%, #000 52%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 3%), linear-gradient(to right, transparent 0, #000 9%), linear-gradient(to bottom, transparent 0, transparent 46%, #000 52%);
+  -webkit-mask-composite: source-in, source-over, source-over;
+  mask-composite: intersect, add, add;
 }
-.lg-wave-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 
 /* sign-in card */
 .lg-card {
-  position: absolute; left: 3.2vw; top: 50%; transform: translateY(-46%); z-index: 2; width: clamp(360px, 24.2vw, 460px);
+  position: absolute; left: 3.2vw; bottom: 5.2vw; z-index: 2; width: clamp(360px, 25.3vw, 500px);
   padding: 1.7rem 1.9rem 1.7rem; background: #fff; border-radius: 26px; border-top: 4px solid #0b3a9a; text-align: center;
   box-shadow: 0 30px 60px -28px rgba(11, 42, 122, 0.45), 0 4px 14px rgba(11, 42, 122, 0.08);
 }
@@ -69,22 +67,22 @@
 .lg-secure svg { width: 1.2rem; height: 1.2rem; }
 
 /* welcome text on the right */
-.lg-welcome { position: absolute; right: 3.2vw; top: 34%; width: 25vw; text-align: center; }
+.lg-welcome { position: absolute; right: 2.1vw; bottom: 21.8vw; width: 27.7vw; text-align: center; z-index: 1; }
 .lg-welcome-lead { font-size: clamp(1.5rem, 2.55vw, 2.9rem); font-weight: 600; color: #0b2f86; line-height: 1.1; }
 .lg-welcome-name { margin-top: 0.15rem; font-size: clamp(2.4rem, 4.6vw, 5.2rem); font-weight: 700; line-height: 1; letter-spacing: -0.01em; color: #0b2a7a; -webkit-text-stroke: 1.2px #0b2a7a; white-space: nowrap; }
 .lg-welcome .lg-rule { margin: 1rem auto 0; max-width: 20rem; }
 
 /* tablets and phones: one column */
-@media (max-width: 959px) {
+@media (max-width: 1099px) {
   .lg-stage { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding: 1.4rem 1rem 3rem; min-height: 100dvh; }
-  .lg-top, .lg-card, .lg-photo, .lg-welcome { position: relative; left: auto; right: auto; top: auto; transform: none; width: 100%; max-width: 30rem; }
+  .lg-top, .lg-card, .lg-art, .lg-welcome { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; width: 100%; max-width: 30rem; }
   .lg-top { order: 1; max-width: 34rem; }
   .lg-system { font-size: 0.98rem; }
   .lg-card { order: 2; padding-inline: 1.4rem; }
-  .lg-photo { order: 3; max-width: 36rem; }
+  .lg-art { order: 3; max-width: 36rem; aspect-ratio: 790 / 560; border-radius: 22px; overflow: hidden; border-bottom: 5px solid #1456e0; box-shadow: 0 22px 40px -26px rgba(11, 42, 122, 0.55); }
+  .lg-art img { width: 116%; max-width: none; object-position: left 70%; -webkit-mask-image: none; mask-image: none; }
   .lg-welcome { order: 4; }
   .lg-welcome-lead { font-size: 1.6rem; } .lg-welcome-name { font-size: 2.8rem; }
   .lg-net { width: 40vw; }
-  .lg-skyline { height: 8vh; width: 70vw; }
 }
 @media (prefers-reduced-motion: reduce) { .lg-input, .lg-submit { transition: none; } }
