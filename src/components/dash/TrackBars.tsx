@@ -1,7 +1,7 @@
 import { fmt } from "@/lib/format";
 import type { FirmStat } from "@/lib/dashboard";
 
-const PALETTE = ["#1456e0", "#0fa37a", "#7c5cff", "#e0529c", "#0aa5b8", "#8a9a1b"];
+const PALETTE = ["#6db3ff", "#3ddc97", "#b79cff", "#ff9ac1", "#5ee0e0", "#c8d96a"];
 
 /** One rail-track per firm: the lit stretch is that firm's share of all unique locos. */
 export function TrackBars({ firms, total }: { firms: FirmStat[]; total: number }) {
@@ -10,7 +10,7 @@ export function TrackBars({ firms, total }: { firms: FirmStat[]; total: number }
     <ul className="tracks">
       {firms.map((f) => {
         const share = total ? (f.count / total) * 100 : 0;
-        const color = f.primary ? "#f59e0b" : f.missing ? "#8fa3b8" : PALETTE[next++ % PALETTE.length];
+        const color = f.primary ? "#ffb84d" : f.missing ? "#8fa3b8" : PALETTE[next++ % PALETTE.length];
         return (
           <li key={f.name} className="trk">
             <span className="trk-name">
