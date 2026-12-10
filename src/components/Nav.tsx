@@ -18,7 +18,7 @@ export async function Nav() {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Link href="/" className="brand"><ShieldMark className="brand-mark" uid="nav-shield" />Loco Trial Tools</Link>
+        <Link href="/" className="brand"><ShieldMark className="brand-mark" uid="nav-shield" />PROJECT 21</Link>
         <NavLinks links={links} />
         <span className="nav-user">{me.username}</span>
         <SignOut />
