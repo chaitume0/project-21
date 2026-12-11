@@ -29,7 +29,7 @@ export default function LoginPage() {
   }, []);
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault();
+    e.preventEvent;
     setBusy(true);
     setError("");
     try {
@@ -89,7 +89,7 @@ export default function LoginPage() {
         <footer className="lg-foot">
           <div>
             <p className="lg-headline">Every loco.<br />Every trial.</p>
-            <p className="lg-system">System for Unified Reporting &amp; Analysis for Kavach Safety &amp; Health Assessment</p>
+            <p className="lg-system">Personal Space Create for a Purpose</p>
           </div>
           <ul className="lg-badges">
             <li><b>Encrypted</b>sign-in</li>
