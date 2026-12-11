@@ -47,15 +47,16 @@ body::before {
   }
 
   /* ---------- buttons: soft pills that press in, with a ripple (added by script) ---------- */
-  .btn {
+  .btn, .btn-primary, .btn-quiet, .btn-danger {
+    text-decoration: none; cursor: pointer;
     position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
     border-radius: 999px; padding: 0.62rem 1.35rem; font-size: 0.9rem; font-weight: 650; line-height: 1.2; letter-spacing: 0.005em;
     transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease, filter 0.2s ease, background-color 0.2s, border-color 0.2s;
     -webkit-tap-highlight-color: transparent; user-select: none;
   }
-  .btn:hover:not(:disabled) { transform: translateY(-1.5px); }
-  .btn:active:not(:disabled) { transform: translateY(1px) scale(0.965); transition-duration: 0.08s; }
-  .btn:disabled { cursor: not-allowed; opacity: 0.5; }
+  :is(.btn, .btn-primary, .btn-quiet, .btn-danger):hover:not(:disabled) { transform: translateY(-1.5px); }
+  :is(.btn, .btn-primary, .btn-quiet, .btn-danger):active:not(:disabled) { transform: translateY(1px) scale(0.965); transition-duration: 0.08s; }
+  :is(.btn, .btn-primary, .btn-quiet, .btn-danger):disabled { cursor: not-allowed; opacity: 0.5; }
   .btn-primary {
     color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); text-shadow: 0 1px 1px rgba(0, 25, 110, 0.45);
     background: linear-gradient(180deg, #4aa3ff 0%, #1673f2 48%, #0a55e0 100%);
@@ -71,14 +72,28 @@ body::before {
   .btn-quiet:active:not(:disabled) { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3); }
   .btn-danger { color: var(--stop); background: rgba(255, 107, 94, 0.08); border: 1px solid rgba(255, 157, 144, 0.55); }
   .btn-danger:hover:not(:disabled) { background: rgba(255, 107, 94, 0.2); }
-  .btn .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.5); transform: scale(0); animation: btn-ripple 0.65s ease-out forwards; pointer-events: none; }
+  :is(.btn, .btn-primary, .btn-quiet, .btn-danger, [role="tab"]) .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.5); transform: scale(0); animation: btn-ripple 0.65s ease-out forwards; pointer-events: none; }
   @keyframes btn-ripple { to { transform: scale(1); opacity: 0; } }
 
-  /* ---------- fields: soft white pills and rounded boxes, like the sign-in page ---------- */
-  .field { width: 100%; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.92); padding: 0.6rem 0.95rem; font-size: 0.875rem; color: #0b2a7a; transition: box-shadow 0.18s, background-color 0.18s; }
+  /* ---------- fields: soft white pills like the sign-in page (inputs, selects) and a rounded box (text areas) ---------- */
+  .field {
+    width: 100%; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.9); background-color: rgba(255, 255, 255, 0.92);
+    padding: 0.62rem 1.1rem; font-size: 0.875rem; color: #0b2a7a;
+    box-shadow: inset 0 1px 2px rgba(11, 42, 122, 0.12), 0 6px 14px -10px rgba(0, 0, 0, 0.5);
+    transition: box-shadow 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  }
   .field::placeholder { color: #5d7299; }
-  .field:focus { outline: none; background: #fff; box-shadow: 0 0 0 4px rgba(156, 202, 255, 0.55); }
+  .field:hover { background-color: #fff; }
+  .field:focus { outline: none; background-color: #fff; box-shadow: 0 0 0 4px rgba(156, 202, 255, 0.55), 0 8px 18px -10px rgba(0, 0, 0, 0.5); }
+  textarea.field { border-radius: 22px; padding: 0.8rem 1.1rem; }
+  select.field {
+    -webkit-appearance: none; appearance: none; padding-right: 2.5rem; cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2a7a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat: no-repeat; background-position: right 1rem center; background-size: 0.9rem;
+  }
   select.field option { background: #fff; color: #0b2a7a; }
+  input[type="number"].field { -moz-appearance: textfield; }
+  .field:disabled { opacity: 0.6; cursor: not-allowed; }
 
   /* ---------- tables ---------- */
   .th { border-bottom: 1px solid var(--edge); background: rgba(12, 40, 100, 0.96); padding: 0.55rem 0.75rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
@@ -105,6 +120,21 @@ body::before {
     .nav-links { order: 3; flex: 0 0 100%; overflow-x: auto; padding-bottom: 2px; }
     .nav-user { display: none; }
   }
+
+
+  /* ---------- expandable sections ("details"): rounded, with a turning arrow ---------- */
+  details[class*="rounded"] { overflow: hidden; }
+  details > summary { display: flex; align-items: center; gap: 0.6rem; list-style: none; cursor: pointer; transition: background-color 0.15s; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: 0.8; transform: rotate(-45deg); transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  details[open] > summary::before { transform: rotate(45deg); }
+  details > summary:hover { background: rgba(255, 255, 255, 0.08); }
+
+  /* ---------- tab switch (RadTx): pill, springs when pressed, dark text on the lit tab ---------- */
+  [role="tablist"] { border-radius: 999px; }
+  [role="tab"] { position: relative; overflow: hidden; border-radius: 999px; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s; }
+  [role="tab"]:active { transform: scale(0.95); }
+  [role="tab"][aria-selected="true"] { color: #06122f; }
 
   /* ---------- dashboard ---------- */
   .dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
@@ -193,5 +223,5 @@ body::before {
 
   .skel { border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.1); animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.55; } }
-  @media (prefers-reduced-motion: reduce) { .skel, .trk-fill, .ring-fill { animation: none; } .tile, .btn { transition: none; } .btn .ripple { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .skel, .trk-fill, .ring-fill { animation: none; } .tile, .btn, .btn-primary, .btn-quiet, .btn-danger { transition: none; } .ripple { display: none; } }
 }

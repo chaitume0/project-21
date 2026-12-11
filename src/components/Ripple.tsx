@@ -7,7 +7,7 @@ export function Ripple() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function onDown(e: PointerEvent) {
-      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(".btn, .lg-submit");
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(".btn, .btn-primary, .btn-quiet, .btn-danger, .lg-submit, [role='tab']");
       if (!el || (el as HTMLButtonElement).disabled) return;
       if (e.pointerType === "touch" && "vibrate" in navigator) navigator.vibrate(8);
       if (reduce) return;

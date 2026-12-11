@@ -17,6 +17,8 @@ export default {
         caution: { DEFAULT: "#ffc766", soft: "rgba(255,184,77,0.18)" },
         stop: { DEFAULT: "#ff9d90", soft: "rgba(255,107,94,0.2)" },
       },
+      // every box, banner and panel in the app uses these corners, so nothing is sharp
+      borderRadius: { DEFAULT: "0.75rem", md: "1rem", lg: "1.25rem" },
       fontFamily: {
         sans: ["var(--font-barlow)", "system-ui", "sans-serif"],
         display: ["var(--font-barlow-condensed)", "var(--font-barlow)", "system-ui", "sans-serif"],
