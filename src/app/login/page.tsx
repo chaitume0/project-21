@@ -29,7 +29,7 @@ export default function LoginPage() {
   }, []);
 
   async function submit(e: React.FormEvent) {
-    e.preventEvent;
+    e.preventDefault();
     setBusy(true);
     setError("");
     try {
