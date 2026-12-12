@@ -1,4 +1,5 @@
 import { adminClient } from "../supabase/admin";
+import { loadIgnoredLocos } from "../ignored";
 
 /** All loco ids in the unique list. */
 export async function allLocoIds(): Promise<string[]> {
@@ -17,19 +18,25 @@ export const tableHint = (msg: string) =>
   /unique_locos/.test(msg) ? "The unique list table is missing. Run sql/04_unique_locos.sql in the app's Supabase project." : msg;
 
 /** Splits ids into ones already in the list and new ones. */
-export async function splitNew(ids: string[]): Promise<{ fresh: string[]; known: string[] }> {
+export async function splitNew(allIds: string[]): Promise<{ fresh: string[]; known: string[]; ignored: string[] }> {
   const db = adminClient();
+  // Locos on the admin ignore list can never be added to the unique list.
+  const ignore = await loadIgnoredLocos();
+  const ids = allIds.filter((i) => !ignore.has(i));
+  const ignored = allIds.filter((i) => ignore.has(i));
   const have = new Set<string>();
   for (let i = 0; i < ids.length; i += 400) {
     const { data, error } = await db.from("unique_locos").select("loco_id").in("loco_id", ids.slice(i, i + 400));
     if (error) throw new Error(tableHint(error.message));
     (data ?? []).forEach((r) => have.add(r.loco_id));
   }
-  return { fresh: ids.filter((i) => !have.has(i)), known: ids.filter((i) => have.has(i)) };
+  return { fresh: ids.filter((i) => !have.has(i)), known: ids.filter((i) => have.has(i)), ignored };
 }
 
-export async function addLocos(ids: string[], source: string, by: string): Promise<number> {
+export async function addLocos(wanted: string[], source: string, by: string): Promise<number> {
   const db = adminClient();
+  const ignore = await loadIgnoredLocos();
+  const ids = wanted.filter((i) => !ignore.has(i)); // the database also refuses ignored locos, as a second guard
   let added = 0;
   for (let i = 0; i < ids.length; i += 400) {
     const rows = ids.slice(i, i + 400).map((loco_id) => ({ loco_id, source, added_by: by }));

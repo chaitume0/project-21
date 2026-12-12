@@ -89,7 +89,7 @@ export default function LoginPage() {
         <footer className="lg-foot">
           <div>
             <p className="lg-headline">Every loco.<br />Every trial.</p>
-            <p className="lg-system">personal space create for a purpose</p>
+            <p className="lg-system">System for Unified Reporting &amp; Analysis for Kavach Safety &amp; Health Assessment</p>
           </div>
           <ul className="lg-badges">
             <li><b>Encrypted</b>sign-in</li>

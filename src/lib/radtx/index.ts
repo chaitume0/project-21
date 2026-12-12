@@ -1,4 +1,5 @@
 import { readZip } from "../ltt/zip";
+import { dropIgnored, ignoredWarning, loadIgnoredLocos } from "../ignored";
 import { compute } from "./compute";
 import { updateMaster } from "./master";
 import { ParseError, parseDataFile } from "./parse";
@@ -11,7 +12,7 @@ export { DEFAULT_THRESHOLDS } from "./types";
 export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: RadtxOptions): Promise<RadtxResult> {
   const { files, ignored } = await readZip(dataZip);
   const skipped = [...ignored];
-  const rows: RadtxRow[] = [];
+  let rows: RadtxRow[] = [];
   let filesRead = 0;
 
   const inFolders = files.filter((f) => f.path.includes("/"));
@@ -29,6 +30,11 @@ export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: Radtx
   }
   if (rows.length === 0) throw new Error("No usable rows were found in any file. Check the skipped-files list.");
 
+  // Locos on the admin ignore list are dropped here, so they are never processed or added to the master, for every user including admins.
+  const dropped = dropIgnored(rows, (r) => r.loco, o.ignoreLocos ?? (await loadIgnoredLocos()));
+  rows = dropped.kept;
+  if (rows.length === 0) throw new Error("Every loco in these files is on the admin ignore list, so nothing was processed.");
+
   const { results, ignoredGroups, unmapped } = compute(rows, o);
   const longName = (s: string) => o.longNames.get(s) ?? s;
   const upd = await updateMaster(master, results, o.makeOf, o.primaryMake, longName);
@@ -38,6 +44,7 @@ export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: Radtx
     .map(([station, v]) => ({ station, folder: v.folder, rows: v.rows }))
     .sort((a, b) => b.rows - a.rows);
   const warnings: string[] = [];
+  if (dropped.ignoredCount) warnings.push(ignoredWarning(dropped.ignoredIds, dropped.ignoredCount));
   if (unmappedStations.length) {
     warnings.push(
       `${unmappedStations.length} station(s) are not in the Station list; the folder name was used for their section. Add them to the Station list: ` +
@@ -54,6 +61,7 @@ export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: Radtx
       trialsProcessed: [...results.values()].reduce((s, d) => s + d.size, 0),
       badLocos: badLocos.size,
       ignoredGroups,
+      ignoredLocos: dropped.ignoredIds,
       inMaster: upd.inMaster,
       addedToSheet2: upd.addedToSheet2,
       unmappedStations,

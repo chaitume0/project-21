@@ -4,6 +4,7 @@ import { processRows, splitAtMidnight } from "./process";
 import { buildWorkbook } from "./report";
 import { dateKey, parseFolderDate } from "./datetime";
 import { readZip } from "./zip";
+import { dropIgnored, ignoredWarning, loadIgnoredLocos } from "../ignored";
 import type { FileEntry, LttOptions, LttResult, SkippedFile, TrialRow } from "./types";
 
 export type { LttOptions, LttResult } from "./types";
@@ -42,6 +43,11 @@ export async function runLttFiles(files: FileEntry[], opts: LttOptions, ignored:
   if (rows.length === 0) throw new Error("No usable rows were found in any file. Check the skipped-files list.");
 
   const rowsRead = rows.length;
+  // Locos on the admin ignore list are dropped here, for every user including admins.
+  const dropped = dropIgnored(rows, (r) => r.loco, opts.ignoreLocos ?? (await loadIgnoredLocos()));
+  rows = dropped.kept;
+  if (dropped.ignoredCount) warnings.unshift(ignoredWarning(dropped.ignoredIds, dropped.ignoredCount));
+  if (rows.length === 0) throw new Error("Every loco in these files is on the admin ignore list, so nothing was processed.");
   let splits = 0;
   if (structure === "B") {
     const s = splitAtMidnight(rows);
@@ -67,6 +73,7 @@ export async function runLttFiles(files: FileEntry[], opts: LttOptions, ignored:
       summary: processed.summary,
       notFound: processed.notFound,
       locos: [...new Set(processed.trips.map((t) => t.loco))],
+      ignoredLocos: dropped.ignoredIds,
     },
   };
 }

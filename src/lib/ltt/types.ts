@@ -42,6 +42,8 @@ export interface LttOptions {
   makeOf: (loco: string) => string | undefined;
   /** Make that gets its own column in the summary (editable in settings). */
   primaryMake: string;
+  /** Loco ids to skip (the admin ignore list). When not given, the list is read from the database. */
+  ignoreLocos?: Set<string>;
 }
 
 export interface LttResult {
@@ -60,5 +62,7 @@ export interface LttResult {
     notFound: { date: string; loco: string; trips: number }[];
     /** every loco id in Loco Trip Details, for the unique list */
     locos: string[];
+    /** loco ids that were skipped because they are on the admin ignore list */
+    ignoredLocos?: string[];
   };
 }

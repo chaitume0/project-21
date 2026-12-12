@@ -22,6 +22,8 @@ export interface RadtxOptions {
   makeOf: (loco: string) => string | undefined;
   primaryMake: string;
   thresholds: RadtxThresholds;
+  /** Loco ids to skip (the admin ignore list). When not given, the list is read from the database. */
+  ignoreLocos?: Set<string>;
 }
 
 export interface RadtxRow {
@@ -46,6 +48,8 @@ export interface RadtxResult {
     trialsProcessed: number;
     badLocos: number;
     ignoredGroups: number;
+    /** loco ids skipped because they are on the admin ignore list */
+    ignoredLocos?: string[];
     inMaster: number;
     addedToSheet2: number;
     unmappedStations: { station: string; folder: string; rows: number }[];
