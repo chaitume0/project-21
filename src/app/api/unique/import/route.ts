@@ -5,6 +5,7 @@ import { HttpError, requireAdmin } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { uniqueIds } from "@/lib/unique/normalize";
 import { addLocos, splitNew } from "@/lib/unique/service";
+import { logActivity } from "@/lib/activity";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
       if (ids.length === 0) throw new HttpError(400, "No loco ids found in the first column of the first sheet.");
       const { fresh, known } = await splitNew(ids);
       await addLocos(fresh, "import", me.id);
+      await logActivity(me, "unique.import", null, { added: fresh.length, alreadyInList: known.length });
       return NextResponse.json({ read: values.filter((v) => v !== null && v !== "").length, valid: ids.length, added: fresh.length, known: known.length });
     } finally {
       await db.storage.from("uploads").remove([path]);

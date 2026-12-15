@@ -1,4 +1,5 @@
 import { readZip } from "../ltt/zip";
+import { tick } from "../tick";
 import { dropIgnored, ignoredWarning, loadIgnoredLocos } from "../ignored";
 import { compute } from "./compute";
 import { updateMaster } from "./master";
@@ -10,7 +11,7 @@ export { DEFAULT_THRESHOLDS } from "./types";
 
 /** Runs RadTx: reads the section folders (ZIP), updates a copy of the master, rebuilds Sheet3. */
 export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: RadtxOptions): Promise<RadtxResult> {
-  const { files, ignored } = await readZip(dataZip);
+  const { files, ignored } = await readZip(dataZip, o.onProgress);
   const skipped = [...ignored];
   let rows: RadtxRow[] = [];
   let filesRead = 0;
@@ -19,7 +20,9 @@ export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: Radtx
   // Like the original: files at the top level are ignored when section folders exist.
   const used = inFolders.length > 0 ? inFolders : files;
   if (used.length === 0) throw new Error("The data upload has no Excel files.");
+  let seen = 0;
   for (const f of used) {
+    if (o.onProgress) { o.onProgress({ stage: "reading", done: seen++, total: used.length }); if (seen % 4 === 0) await tick(); }
     const folder = f.path.includes("/") ? f.path.split("/")[0] : "";
     try {
       rows.push(...parseDataFile(f.data, folder));
@@ -35,7 +38,12 @@ export async function runRadtx(master: Uint8Array, dataZip: Uint8Array, o: Radtx
   rows = dropped.kept;
   if (rows.length === 0) throw new Error("Every loco in these files is on the admin ignore list, so nothing was processed.");
 
+  o.onProgress?.({ stage: "reading", done: used.length, total: used.length });
+  o.onProgress?.({ stage: "calculating" });
+  await tick();
   const { results, ignoredGroups, unmapped } = compute(rows, o);
+  o.onProgress?.({ stage: "updating" });
+  await tick();
   const longName = (s: string) => o.longNames.get(s) ?? s;
   const upd = await updateMaster(master, results, o.makeOf, o.primaryMake, longName);
 

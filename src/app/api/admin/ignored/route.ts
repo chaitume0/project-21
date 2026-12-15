@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { handle } from "@/lib/api";
 import { HttpError, requireAdmin } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
+import { logActivity } from "@/lib/activity";
 import { locoCompare, normalizeLocoId } from "@/lib/unique/normalize";
 
 const MAX_PER_REQUEST = 500;
@@ -42,17 +43,19 @@ export async function POST(req: Request) {
 
     // an ignored loco must not stay in the unique list
     const { count } = await db.from("unique_locos").delete({ count: "exact" }).in("loco_id", ids);
+    await logActivity(me, "ignored.add", ids.slice(0, 20).join(", ") + (ids.length > 20 ? ` and ${ids.length - 20} more` : ""), { count: ids.length, reason, removedFromUniqueList: count ?? 0 });
     return NextResponse.json({ added: ids.length - already.size, alreadyIgnored: already.size, removedFromUniqueList: count ?? 0, invalid });
   });
 }
 
 export async function DELETE(req: Request) {
   return handle(async () => {
-    await requireAdmin();
+    const me = await requireAdmin();
     const loco = normalizeLocoId(new URL(req.url).searchParams.get("loco"));
     if (!loco) throw new HttpError(400, "Missing loco id");
     const { error } = await adminClient().from("ignored_locos").delete().eq("loco_id", loco);
     if (error) throw new HttpError(400, error.message);
+    await logActivity(me, "ignored.remove", loco);
     return NextResponse.json({ ok: true });
   });
 }

@@ -12,6 +12,7 @@ export async function Nav() {
     { href: "/daily-loco-trails", label: "Daily Loco Trails" },
     { href: "/radtx", label: "RadTx NMS" },
     { href: "/unique-locos", label: "Unique Locos" },
+    { href: "/search", label: "Loco Search" },
     { href: "/history", label: "History" },
     ...(me.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
   ];

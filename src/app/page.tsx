@@ -4,8 +4,10 @@ import { pageMe, type Me } from "@/lib/auth";
 import { loadDashboard } from "@/lib/dashboard";
 import { greeting, longDate } from "@/lib/format";
 import { DashboardView } from "@/components/dash/DashboardView";
+import { PrintButton } from "@/components/PrintButton";
 import { DashboardSkeleton } from "@/components/dash/Skeleton";
 
+export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
 /** Loads the numbers. The rest of the page is already on screen while this runs. */
@@ -27,6 +29,10 @@ export default async function Home() {
         <div>
           <h1 className="dash-title">{greeting(now)}, {me.username}</h1>
           <p className="mt-1 text-sm text-muted">{longDate(now)}</p>
+        </div>
+        <div className="no-print flex flex-wrap gap-2">
+          <a className="btn-quiet" href="/api/dashboard/export">Download Excel</a>
+          <PrintButton />
         </div>
       </div>
 

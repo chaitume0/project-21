@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { handle } from "@/lib/api";
 import { HttpError, requireAdmin, requireMe } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
+import { logActivity } from "@/lib/activity";
 
 export async function GET() {
   return handle(async () => {
@@ -13,7 +14,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   return handle(async () => {
-    await requireAdmin();
+    const me = await requireAdmin();
     const b = (await req.json()) as {
       primary_make?: string;
       radtx?: { min_percentage: number; min_stations: number; bad_stations: number };
@@ -34,6 +35,7 @@ export async function PUT(req: Request) {
       const clean = Object.fromEntries(Object.entries(b.folder_aliases).map(([k, v]) => [k.trim(), String(v).trim()]).filter(([k, v]) => k && v));
       await db.from("settings").upsert({ key: "radtx_folder_aliases", value: clean });
     }
+    await logActivity(me, "settings.update", Object.keys(b).join(", "), { primary_make: b.primary_make, radtx: b.radtx });
     return NextResponse.json({ ok: true });
   });
 }

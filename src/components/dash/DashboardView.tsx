@@ -3,6 +3,7 @@ import { dateTime, fmt, timeAgo } from "@/lib/format";
 import type { DashboardData } from "@/lib/dashboard";
 import { Ring } from "./Ring";
 import { RunBars } from "./RunBars";
+import { StackedBars } from "./StackedBars";
 import { TrackBars } from "./TrackBars";
 
 export function PortalPill({ makes }: { makes: DashboardData["makes"] }) {
@@ -21,6 +22,21 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
   return (
     <div className="dash">
+      {data.alerts.length > 0 && (
+        <section className="card panel span-12" aria-labelledby="alerts-title">
+          <h2 id="alerts-title" className="panel-title" style={{ marginBottom: "0.6rem" }}>Needs attention</h2>
+          <ul className="alerts">
+            {data.alerts.map((a) => (
+              <li key={a.text} className={`alert alert-${a.level}`}>
+                <i aria-hidden="true" />
+                <span>{a.text}</span>
+                {a.href && <Link href={a.href} className="link-quiet">Open</Link>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="card panel span-8" aria-labelledby="board-title">
         <div className="board-top">
           <div>
@@ -67,6 +83,23 @@ export function DashboardView({ data }: { data: DashboardData }) {
           <span className="panel-sub"><span className="only-wide">Last 14 days</span><span className="only-narrow">Last 7 days</span></span>
         </div>
         <RunBars days={data.days} />
+      </section>
+
+      <section className="card panel span-6" aria-labelledby="trend1-title">
+        <div className="panel-head"><h2 id="trend1-title" className="panel-title">Runs per month</h2><span className="panel-sub">Last 6 months</span></div>
+        <StackedBars
+          ariaLabel="Runs per month over the last 6 months"
+          series={[{ label: "Daily Loco Trails", color: "#6db3ff" }, { label: "RadTx NMS", color: "#3ddc97" }, { label: "Failed", color: "#ff8a7c" }]}
+          columns={data.months.map((m) => ({ label: m.label, values: [m.ltt, m.radtx, m.failed] }))}
+        />
+      </section>
+      <section className="card panel span-6" aria-labelledby="trend2-title">
+        <div className="panel-head"><h2 id="trend2-title" className="panel-title">New unique locos per month</h2><span className="panel-sub">Last 6 months</span></div>
+        <StackedBars
+          ariaLabel="New unique locos added per month over the last 6 months"
+          series={[{ label: "Locos added", color: "#ffb84d" }]}
+          columns={data.months.map((m) => ({ label: m.label, values: [m.added] }))}
+        />
       </section>
 
       <section className="card panel span-5" aria-labelledby="recent-title">

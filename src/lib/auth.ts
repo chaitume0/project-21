@@ -6,7 +6,7 @@ import { serverClient } from "./supabase/server";
 export interface Me {
   id: string;
   username: string;
-  role: "admin" | "user";
+  role: "admin" | "user" | "viewer";
 }
 
 export { usernameToEmail } from "./username";
@@ -54,15 +54,19 @@ export async function pageMe(): Promise<Me> {
   redirect(a.reason === "no_session" ? "/login" : `/login?reason=${a.reason}${a.detail ? `&detail=${encodeURIComponent(a.detail.slice(0, 400))}` : ""}`);
 }
 
-export class HttpError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
+export { HttpError } from "./http-error";
+import { HttpError } from "./http-error";
 
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
   if (!me) throw new HttpError(401, "Not signed in");
+  return me;
+}
+
+/** Signed in and allowed to run tools and change data: everyone except view-only accounts. */
+export async function requireRunner(): Promise<Me> {
+  const me = await requireMe();
+  if (me.role === "viewer") throw new HttpError(403, "This is a view-only account. You can look at results, but not run tools or change anything.");
   return me;
 }
 

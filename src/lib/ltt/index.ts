@@ -4,6 +4,7 @@ import { processRows, splitAtMidnight } from "./process";
 import { buildWorkbook } from "./report";
 import { dateKey, parseFolderDate } from "./datetime";
 import { readZip } from "./zip";
+import { tick } from "../tick";
 import { dropIgnored, ignoredWarning, loadIgnoredLocos } from "../ignored";
 import type { FileEntry, LttOptions, LttResult, SkippedFile, TrialRow } from "./types";
 
@@ -11,7 +12,8 @@ export type { LttOptions, LttResult } from "./types";
 
 /** Runs the whole Daily Loco Trails flow on a ZIP of the main folder. */
 export async function runLtt(zip: Uint8Array, opts: LttOptions): Promise<LttResult> {
-  const { files, ignored } = await readZip(zip);
+  opts.onProgress?.({ stage: "unpacking", done: 0, total: 1 });
+  const { files, ignored } = await readZip(zip, opts.onProgress);
   return runLttFiles(files, opts, ignored);
 }
 
@@ -23,7 +25,9 @@ export async function runLttFiles(files: FileEntry[], opts: LttOptions, ignored:
 
   let rows: TrialRow[] = [];
   let filesRead = 0;
+  let seen = 0;
   for (const { file, section, folderDate } of placed) {
+    if (opts.onProgress) { opts.onProgress({ stage: "reading", done: seen++, total: placed.length }); if (seen % 4 === 0) await tick(); }
     try {
       const parsed = parseTrialFile(file, section);
       if (parsed.length === 0) {
@@ -55,7 +59,12 @@ export async function runLttFiles(files: FileEntry[], opts: LttOptions, ignored:
     splits = s.splits;
   }
 
+  opts.onProgress?.({ stage: "reading", done: placed.length, total: placed.length });
+  opts.onProgress?.({ stage: "calculating" });
+  await tick();
   const processed = processRows(rows, opts);
+  opts.onProgress?.({ stage: "building" });
+  await tick();
   const workbook = await buildWorkbook(processed);
   void parseFolderDate;
   return {

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
-interface User { id: string; username: string; full_name: string | null; role: "admin" | "user"; active: boolean }
+interface User { id: string; username: string; full_name: string | null; role: "admin" | "user" | "viewer"; active: boolean }
 interface Alias { alias: string; canonical: string }
 
 async function call(url: string, method: string, body?: unknown) {
@@ -44,7 +44,7 @@ function Users({ meId }: { meId: string }) {
       <form className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto]" onSubmit={(e) => { e.preventDefault(); act(async () => { await call("/api/admin/users", "POST", form); setForm({ username: "", password: "", role: "user" }); }, "User created"); }}>
         <input className="field" placeholder="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required />
         <input className="field" type="text" placeholder="Password (8+ characters)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={8} autoComplete="off" />
-        <select className="field" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}><option value="user">User</option><option value="admin">Admin</option></select>
+        <select className="field" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}><option value="user">User</option><option value="viewer">Viewer (view only)</option><option value="admin">Admin</option></select>
         <button className="btn-primary">Create user</button>
       </form>
       <Notice msg={msg.text} ok={msg.ok} />
@@ -55,7 +55,11 @@ function Users({ meId }: { meId: string }) {
             {users.map((u) => (
               <tr key={u.id}>
                 <td className="td font-medium">{u.username}{u.id === meId && <span className="text-muted"> (you)</span>}</td>
-                <td className="td">{u.role}</td>
+                <td className="td">{u.id === meId ? u.role : (
+                  <select className="field !w-auto !py-1 text-xs" value={u.role} aria-label={`Role of ${u.username}`} onChange={(e) => act(() => call("/api/admin/users", "PATCH", { id: u.id, role: e.target.value }), "Role changed")}>
+                    <option value="user">user</option><option value="viewer">viewer</option><option value="admin">admin</option>
+                  </select>
+                )}</td>
                 <td className="td">{u.active ? <span className="text-go">Active</span> : <span className="text-stop">Deactivated</span>}</td>
                 <td className="td space-x-2">
                   <button className="btn-quiet px-2.5 py-1" onClick={() => { const p = window.prompt(`New password for ${u.username} (8+ characters)`); if (p) act(() => call("/api/admin/users", "PATCH", { id: u.id, password: p }), "Password changed"); }}>Reset password</button>

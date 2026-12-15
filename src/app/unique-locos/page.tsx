@@ -7,6 +7,7 @@ import { UniqueImport } from "@/components/UniqueImport";
 import { LocoList, type LocoRow } from "@/components/LocoList";
 import { RefreshMakes } from "@/components/RefreshMakes";
 
+export const metadata = { title: "Unique Locos" };
 export const dynamic = "force-dynamic";
 
 export default async function UniqueLocos() {

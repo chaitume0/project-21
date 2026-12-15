@@ -24,6 +24,8 @@ export interface RadtxOptions {
   thresholds: RadtxThresholds;
   /** Loco ids to skip (the admin ignore list). When not given, the list is read from the database. */
   ignoreLocos?: Set<string>;
+  /** Called while working, so the screen can show a progress bar. */
+  onProgress?: (p: import("../progress-stages").ProgressEvent) => void;
 }
 
 export interface RadtxRow {

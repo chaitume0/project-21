@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
-import { browserClient } from "@/lib/supabase/browser";
+import { readRunStream, uploadBlobWithProgress } from "@/lib/progress-client";
+import { RunProgress, useRunProgress } from "./ProgressBar";
 
 interface RunResult {
   id: string;
@@ -22,13 +23,8 @@ type Data = { kind: "zip"; file: File } | { kind: "folder"; files: File[]; name:
 const EXCEL = /\.(xls|xlsx|xlsm)$/i;
 type RelFile = File & { webkitRelativePath: string };
 
-async function uploadBlob(blob: Blob, ext: "zip" | "xlsx") {
-  const r = await fetch("/api/ltt/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext }) });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error ?? "Could not start the upload");
-  const up = await browserClient().storage.from("uploads").uploadToSignedUrl(j.path, j.token, blob);
-  if (up.error) throw new Error(`Upload failed: ${up.error.message}`);
-  return j.path as string;
+async function uploadBlob(blob: Blob, ext: "zip" | "xlsx", onProgress: (done: number, total: number) => void = () => undefined) {
+  return uploadBlobWithProgress(blob, ext, onProgress);
 }
 
 function FileRadtx() {
@@ -40,6 +36,7 @@ function FileRadtx() {
   const [phase, setPhase] = useState<"idle" | "packing" | "uploading" | "processing">("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<RunResult | null>(null);
+  const prog = useRunProgress();
   const busy = phase !== "idle";
   const phaseText = { idle: "", packing: "Packing the folder…", uploading: "Uploading…", processing: "Processing the trials…" }[phase];
 
@@ -55,6 +52,7 @@ function FileRadtx() {
   async function run() {
     if (!master || !data) return;
     setError(""); setResult(null);
+    prog.start();
     try {
       let blob: Blob;
       if (data.kind === "zip") blob = data.file;
@@ -62,19 +60,23 @@ function FileRadtx() {
         setPhase("packing");
         const zip = new JSZip();
         for (const f of data.files) zip.file((f as RelFile).webkitRelativePath, f);
-        blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 1 } });
+        blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 1 } }, (m) => prog.update({ stage: "packing", done: m.percent, total: 100 }));
       }
       setPhase("uploading");
-      const [masterPath, dataPath] = await Promise.all([uploadBlob(master, "xlsx"), uploadBlob(blob, "zip")]);
+      prog.update({ stage: "uploading", done: 0, total: blob.size });
+      const [masterPath, dataPath] = await Promise.all([
+        uploadBlob(master, "xlsx"),
+        uploadBlob(blob, "zip", (done, total) => prog.update({ stage: "uploading", done, total })),
+      ]);
       setPhase("processing");
+      prog.update({ stage: "starting" });
       const res = await fetch("/api/radtx/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ masterPath, dataPath, masterName: master.name }) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Processing failed");
-      setResult(json);
+      setResult(await readRunStream<RunResult>(res, prog.update));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
       setPhase("idle");
+      prog.stop();
     }
   }
 
@@ -112,6 +114,8 @@ function FileRadtx() {
         </div>
         <button className="btn-primary ml-auto" disabled={!master || !data || busy} onClick={run}>{busy ? phaseText : "Run RadTx NMS"}</button>
       </section>
+
+      {prog.state && <RunProgress state={prog.state} />}
 
       {error && <p role="alert" className="rounded-md border border-stop/30 bg-stop-soft px-4 py-3 text-sm text-stop">{error}</p>}
       {result && <Result r={result} />}
@@ -198,9 +202,9 @@ export function RadtxRunner() {
   return (
     <div className="space-y-6">
       {status.configured && (
-        <div className="inline-flex rounded-md border border-line bg-paper p-1 text-sm font-medium" role="tablist" aria-label="Master source">
+        <div className="inline-flex rounded-full border border-line bg-paper p-1 text-sm font-medium" role="tablist" aria-label="Master source">
           {([["google", "Master in Google Sheet"], ["file", "Upload a master file"]] as const).map(([m, label]) => (
-            <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`rounded px-3 py-1.5 ${mode === m ? "bg-rail text-night" : "text-ink/80 hover:bg-paper"}`}>{label}</button>
+            <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`relative overflow-hidden rounded-full px-4 py-1.5 transition-all duration-200 active:scale-95 ${mode === m ? "bg-rail text-night shadow-md" : "text-ink/80 hover:bg-paper"}`}>{label}</button>
           ))}
         </div>
       )}
@@ -215,6 +219,7 @@ function GoogleRadtx({ status, onStatus }: { status: Status; onStatus: (s: Statu
   const [data, setData] = useState<Data | null>(null);
   const [phase, setPhase] = useState<"idle" | "packing" | "uploading" | "previewing" | "writing" | "undoing">("idle");
   const [error, setError] = useState("");
+  const prog = useRunProgress();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [done, setDone] = useState<{ runId: string; backup: string; changedCells: Record<string, number> } | null>(null);
   const [undone, setUndone] = useState(false);
@@ -234,6 +239,7 @@ function GoogleRadtx({ status, onStatus }: { status: Status; onStatus: (s: Statu
   async function doPreview() {
     if (!data) return;
     reset();
+    prog.start();
     try {
       let blob: Blob;
       if (data.kind === "zip") blob = data.file;
@@ -241,16 +247,16 @@ function GoogleRadtx({ status, onStatus }: { status: Status; onStatus: (s: Statu
         setPhase("packing");
         const zip = new JSZip();
         for (const f of data.files) zip.file((f as RelFile).webkitRelativePath, f);
-        blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 1 } });
+        blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 1 } }, (m) => prog.update({ stage: "packing", done: m.percent, total: 100 }));
       }
       setPhase("uploading");
-      const dataPath = await uploadBlob(blob, "zip");
+      prog.update({ stage: "uploading", done: 0, total: blob.size });
+      const dataPath = await uploadBlob(blob, "zip", (done, total) => prog.update({ stage: "uploading", done, total }));
       setPhase("previewing");
+      prog.update({ stage: "starting" });
       const res = await fetch("/api/radtx/google/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataPath, dataName: data.kind === "zip" ? data.file.name : data.name }) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Preview failed");
-      setPreview(json);
-    } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong"); } finally { setPhase("idle"); }
+      setPreview(await readRunStream<Preview>(res, prog.update));
+    } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong"); } finally { setPhase("idle"); prog.stop(); }
   }
 
   async function apply() {
@@ -302,6 +308,8 @@ function GoogleRadtx({ status, onStatus }: { status: Status; onStatus: (s: Statu
         </div>
         <button className="btn-primary ml-auto" disabled={!data || busy} onClick={doPreview}>{phase === "idle" || phase === "writing" || phase === "undoing" ? "Preview changes" : phaseText}</button>
       </section>
+
+      {prog.state && <RunProgress state={prog.state} />}
 
       {error && <p role="alert" className="rounded-md border border-stop/30 bg-stop-soft px-4 py-3 text-sm text-stop">{error}</p>}
 

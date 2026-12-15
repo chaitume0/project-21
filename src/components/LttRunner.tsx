@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
-import { browserClient } from "@/lib/supabase/browser";
+import { readRunStream, uploadWithProgress } from "@/lib/progress-client";
+import { RunProgress, useRunProgress } from "./ProgressBar";
 
 interface RunResult {
   id: string;
@@ -29,6 +30,7 @@ export function LttRunner() {
   const [phase, setPhase] = useState<"idle" | "packing" | "uploading" | "processing">("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<RunResult | null>(null);
+  const prog = useRunProgress();
 
   const busy = phase !== "idle";
   const label = picked ? (picked.kind === "zip" ? picked.file.name : `${picked.name} (${picked.files.length} Excel files)`) : "";
@@ -45,6 +47,7 @@ export function LttRunner() {
   async function run() {
     if (!picked) return;
     setError(""); setResult(null);
+    prog.start();
     try {
       let blob: Blob;
       let name: string;
@@ -54,25 +57,25 @@ export function LttRunner() {
         setPhase("packing");
         const zip = new JSZip();
         for (const f of picked.files) zip.file((f as File & { webkitRelativePath: string }).webkitRelativePath, f);
-        blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 1 } });
+        blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 1 } }, (m) => prog.update({ stage: "packing", done: m.percent, total: 100 }));
         name = `${picked.name}.zip`;
       }
       setPhase("uploading");
+      prog.update({ stage: "uploading", done: 0, total: blob.size });
       const urlRes = await fetch("/api/ltt/upload-url", { method: "POST" });
       const urlJson = await urlRes.json();
       if (!urlRes.ok) throw new Error(urlJson.error ?? "Could not start the upload");
-      const up = await browserClient().storage.from("uploads").uploadToSignedUrl(urlJson.path, urlJson.token, blob);
-      if (up.error) throw new Error(`Upload failed: ${up.error.message}`);
+      await uploadWithProgress(blob, urlJson.path, urlJson.token, (done, total) => prog.update({ stage: "uploading", done, total }));
 
       setPhase("processing");
+      prog.update({ stage: "starting" });
       const res = await fetch("/api/ltt/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: urlJson.path, name }) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Processing failed");
-      setResult(json);
+      setResult(await readRunStream<RunResult>(res, prog.update));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
       setPhase("idle");
+      prog.stop();
     }
   }
 
@@ -102,6 +105,8 @@ export function LttRunner() {
         </div>
         <button className="btn-primary ml-auto" disabled={!picked || busy} onClick={run}>{busy ? phaseText : "Run Daily Loco Trails"}</button>
       </section>
+
+      {prog.state && <RunProgress state={prog.state} />}
 
       {error && <p role="alert" className="rounded-md border border-stop/30 bg-stop-soft px-4 py-3 text-sm text-stop">{error}</p>}
 

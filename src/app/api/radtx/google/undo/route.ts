@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { handle } from "@/lib/api";
-import { HttpError, requireMe } from "@/lib/auth";
+import { HttpError, requireRunner } from "@/lib/auth";
 import { buildRequests, conflicts, type MasterDiff } from "@/lib/google/diff";
 import { withLock } from "@/lib/google/lock";
 import { batchUpdate, ensureTabs, exportMaster } from "@/lib/google/sheets";
 import { adminClient } from "@/lib/supabase/admin";
+import { logActivity } from "@/lib/activity";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 /** Puts back the cells the last Google run changed, if nobody has edited them since. */
 export async function POST(req: Request) {
   return handle(async () => {
-    const me = await requireMe();
+    const me = await requireRunner();
     const { runId } = (await req.json()) as { runId?: string };
     const db = adminClient();
     const { data: run } = await db.from("runs").select("id, stats").eq("id", runId ?? "").eq("tool", "radtx").maybeSingle();
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
       await batchUpdate(sheetId, buildRequests(diff, ids, "inverse"));
     });
     await db.from("runs").update({ stats: { ...run.stats, undone: true, undoneBy: me.id, undoneAt: new Date().toISOString() } }).eq("id", run.id);
+    await logActivity(me, "master.undo", run.id);
     return NextResponse.json({ ok: true });
   });
 }

@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { handle } from "@/lib/api";
-import { HttpError, requireMe } from "@/lib/auth";
+import { HttpError, requireRunner } from "@/lib/auth";
 import { buildRequests, conflicts, countChanges, TABS, type MasterDiff } from "@/lib/google/diff";
 import { withLock } from "@/lib/google/lock";
 import { backupTabs, batchUpdate, ensureTabs, exportMaster, listTabs } from "@/lib/google/sheets";
 import { adminClient } from "@/lib/supabase/admin";
+import { logActivity } from "@/lib/activity";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 /** Writes a previewed result into the Google Sheet: lock, check nothing changed, back up, write, save undo data. */
 export async function POST(req: Request) {
   return handle(async () => {
-    const me = await requireMe();
+    const me = await requireRunner();
     const { previewId } = (await req.json()) as { previewId?: string };
     if (!previewId || !/^[0-9a-f-]{36}$/.test(previewId)) throw new HttpError(400, "Invalid preview");
     const db = adminClient();
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
       stats: { ...(pending.stats as object), google: true, undoPath, backup: result, changedCells: countChanges(pending.diff) },
     });
     await db.storage.from("outputs").remove([`pending/${previewId}.json`]);
+    await logActivity(me, "master.apply", pending.dataName ?? null, { changedCells: countChanges(pending.diff) });
     return NextResponse.json({ runId, backup: result, changedCells: countChanges(pending.diff) });
   });
 }
