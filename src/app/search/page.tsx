@@ -11,7 +11,7 @@ type Params = { q?: string };
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> | Params }) {
+export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const me = await pageMe();
   const raw = String((await searchParams).q ?? "").trim();
   const id = normalizeLocoId(raw);
