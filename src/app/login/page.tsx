@@ -54,7 +54,6 @@ export default function LoginPage() {
       <div className="lg-stage">
         <header className="lg-head">
           <div className="lg-brand"><ShieldMark className="lg-brand-mark" uid="lg-brand" />PROJECT 21</div>
-          <p className="lg-tag">Kavach safety &amp; health assessment</p>
         </header>
 
         <main className="lg-main">
@@ -89,7 +88,6 @@ export default function LoginPage() {
         <footer className="lg-foot">
           <div>
             <p className="lg-headline">Every loco.<br />Every trial.</p>
-            <p className="lg-system">System for Unified Reporting &amp; Analysis for Kavach Safety &amp; Health Assessment</p>
           </div>
           <ul className="lg-badges">
             <li><b>Encrypted</b>sign-in</li>
