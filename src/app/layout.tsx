@@ -10,7 +10,6 @@ const barlowCondensed = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "
 
 export const metadata: Metadata = {
   title: { default: "PROJECT 21", template: "%s · PROJECT 21" },
-  description: "System for Unified Reporting & Analysis for Kavach Safety & Health Assessment",
 };
 export const viewport: Viewport = { themeColor: "#071b45", colorScheme: "dark" };
 
